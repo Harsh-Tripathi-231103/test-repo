@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jarvis AI Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-color-scheme="dark">
+    <div class="jarvis-container">
+        <!-- Header -->
+        <header class="jarvis-header">
+            <div class="logo-section">
+                <div class="jarvis-logo">
+                    <div class="logo-circle"></div>
+                    <span class="logo-text">J.A.R.V.I.S</span>
+                </div>
+                <p class="tagline">Just A Rather Very Intelligent System</p>
+            </div>
+            <div class="status-indicators">
+                <div class="status-item">
+                    <span class="status-label">Status:</span>
+                    <span class="status-value" id="systemStatus">Ready</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Listening:</span>
+                    <span class="status-value" id="listeningStatus">Inactive</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <nav class="sidebar-nav">
+                    <button class="nav-item active" data-panel="main">
+                        <span class="nav-icon">🎤</span>
+                        <span class="nav-text">Voice Control</span>
+                    </button>
+                    <button class="nav-item" data-panel="history">
+                        <span class="nav-icon">📜</span>
+                        <span class="nav-text">Command History</span>
+                    </button>
+                    <button class="nav-item" data-panel="tasks">
+                        <span class="nav-icon">⚙️</span>
+                        <span class="nav-text">Task Center</span>
+                    </button>
+                    <button class="nav-item" data-panel="settings">
+                        <span class="nav-icon">🔧</span>
+                        <span class="nav-text">Settings</span>
+                    </button>
+                </nav>
+
+                <!-- Command History Panel -->
+                <div class="panel-content" id="historyPanel">
+                    <h3>Command History</h3>
+                    <div class="history-list" id="historyList">
+                        <div class="history-item">
+                            <div class="history-command">System initialized</div>
+                            <div class="history-time">Just now</div>
+                        </div>
+                    </div>
+                    <button class="btn btn--secondary btn--sm" id="clearHistory">Clear History</button>
+                </div>
+
+                <!-- Tasks Panel -->
+                <div class="panel-content hidden" id="tasksPanel">
+                    <h3>Active Tasks</h3>
+                    <div class="task-list" id="taskList">
+                        <div class="task-item">
+                            <div class="task-name">Voice Recognition</div>
+                            <div class="task-status status--success">Active</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Panel -->
+                <div class="panel-content hidden" id="settingsPanel">
+                    <h3>Settings</h3>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label class="form-label">Voice Speed</label>
+                            <input type="range" class="form-control" id="voiceSpeed" min="0.5" max="2" step="0.1" value="1">
+                            <span class="setting-value">1.0x</span>
+                        </div>
+                        <div class="setting-item">
+                            <label class="form-label">Voice Pitch</label>
+                            <input type="range" class="form-control" id="voicePitch" min="0" max="2" step="0.1" value="1">
+                            <span class="setting-value">1.0</span>
+                        </div>
+                        <div class="setting-item">
+                            <label class="form-label">Volume</label>
+                            <input type="range" class="form-control" id="volumeControl" min="0" max="1" step="0.1" value="0.8">
+                            <span class="setting-value">80%</span>
+                        </div>
+                        <div class="setting-item">
+                            <label class="form-label">Continuous Listening</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="continuousListening">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label class="form-label">Wake Word Detection</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="wakeWordEnabled" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label class="form-label">Visual Effects</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="visualEffects" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Central Interface -->
+            <div class="central-interface">
+                <!-- Voice Visualizer -->
+                <div class="voice-visualizer" id="voiceVisualizer">
+                    <div class="pulse-ring"></div>
+                    <div class="pulse-ring"></div>
+                    <div class="pulse-ring"></div>
+                    <div class="voice-circle" id="voiceCircle">
+                        <div class="inner-circle">
+                            <span class="voice-icon">🎤</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Response Area -->
+                <div class="response-area">
+                    <div class="response-text" id="responseText">
+                        Hello! I'm Jarvis, your AI assistant. Click the microphone or say "Hey Jarvis" to get started.
+                    </div>
+                    <div class="confidence-indicator">
+                        <span class="confidence-label">Confidence:</span>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confidenceFill" style="width: 0%"></div>
+                        </div>
+                        <span class="confidence-value" id="confidenceValue">0%</span>
+                    </div>
+                </div>
+
+                <!-- Control Buttons -->
+                <div class="control-buttons">
+                    <button class="btn btn--primary control-btn" id="listenBtn">
+                        <span class="btn-icon">🎤</span>
+                        <span class="btn-text">Start Listening</span>
+                    </button>
+                    <button class="btn btn--secondary control-btn" id="stopBtn" disabled>
+                        <span class="btn-icon">⏹️</span>
+                        <span class="btn-text">Stop</span>
+                    </button>
+                    <button class="btn btn--outline control-btn" id="muteBtn">
+                        <span class="btn-icon">🔇</span>
+                        <span class="btn-text">Mute</span>
+                    </button>
+                </div>
+
+                <!-- Command Suggestions -->
+                <div class="command-suggestions">
+                    <h4>Try saying:</h4>
+                    <div class="suggestion-chips">
+                        <span class="suggestion-chip">"What time is it?"</span>
+                        <span class="suggestion-chip">"Open Google"</span>
+                        <span class="suggestion-chip">"Take a screenshot"</span>
+                        <span class="suggestion-chip">"Calculate 25 * 4"</span>
+                        <span class="suggestion-chip">"What's the weather?"</span>
+                        <span class="suggestion-chip">"Create a file"</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Audio Visualizer -->
+        <div class="audio-visualizer" id="audioVisualizer">
+            <div class="visualizer-bars">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+        </div>
+
+        <!-- Modal for Custom Commands -->
+        <div class="modal hidden" id="customCommandModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Create Custom Command</h3>
+                    <button class="modal-close" id="closeModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Command Trigger</label>
+                        <input type="text" class="form-control" id="commandTrigger" placeholder="e.g., open calculator">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Action</label>
+                        <select class="form-control" id="commandAction">
+                            <option value="openWebsite">Open Website</option>
+                            <option value="runApplication">Run Application</option>
+                            <option value="customScript">Custom Script</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Parameters</label>
+                        <textarea class="form-control" id="commandParams" placeholder="Enter parameters or URL"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn--secondary" id="cancelCustomCommand">Cancel</button>
+                    <button class="btn btn--primary" id="saveCustomCommand">Save Command</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div class="loading-indicator hidden" id="loadingIndicator">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Processing command...</div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

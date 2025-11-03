@@ -1,0 +1,120 @@
+<div style="font-family:'Segoe UI',Arial,sans-serif;max-width:1200px;margin:auto;">
+  <h2 style="margin-bottom:24px;font-size:24px;font-weight:600;color:#222;">
+    BONIDE News
+  </h2>
+  <div id="bonide-status" style="margin-bottom:16px;color:#555;"></div>
+
+  <div id="bonide-cards"
+       style="display:grid;
+              grid-template-columns:repeat(auto-fill,minmax(500px,1fr));
+              gap:28px;">
+  </div>
+</div>
+
+<script>
+(async function(){
+  const site = "https://maind.sharepoint.com";
+  const web  = "/sites/Bonide-Intranet-int";
+  const list = "BonideNewsBox";
+
+  // 🔑 Pull ExpiryDate & Createdby and expand the user field
+  const api  = `${site}${web}/_api/web/lists/getbytitle('${list}')/items`
+             + `?$select=Id,Title,Description,Datepublished,URL,NewsContent,Created,Createdby/Title,ExpiryDate,AttachmentFiles`
+             + `&$expand=AttachmentFiles,Createdby`
+             + `&$orderby=Created desc&$top=20`;
+
+  const cards  = document.getElementById("bonide-cards");
+  const status = document.getElementById("bonide-status");
+
+  function findDateKey(item){
+    return Object.keys(item).find(k =>
+      /datepublished/i.test(k) && item[k] && !isNaN(Date.parse(item[k]))
+    );
+  }
+
+  function firstAttachmentUrl(item){
+    const files = item.AttachmentFiles;
+    if (files && files.length){
+      return site + files[0].ServerRelativeUrl;
+    }
+    return "";
+  }
+
+  function createCard(it, dateVal){
+    const imgUrl  = firstAttachmentUrl(it);
+    const dateStr = dateVal ? new Date(dateVal).toLocaleDateString() : "";
+    const desc    = it.Description || "";
+    const title   = it.Title || "Untitled";
+    const creator = it.Createdby ? it.Createdby.Title : "Unknown";
+
+    // Link to URL column or fallback to list item
+    let linkUrl = it.URL?.Url || "";
+    if (!linkUrl && it.NewsContent) {
+      linkUrl = `${site}${web}/Lists/${list}/DispForm.aspx?ID=${it.Id}`;
+    }
+
+    const card = document.createElement("div");
+    card.style.display = "flex";
+    card.style.background = "#fff";
+    card.style.borderRadius = "4px";
+    card.style.overflow = "hidden";
+    card.style.boxShadow = "0 2px 6px rgba(0,0,0,0.1)";
+    card.style.transition = "transform 0.2s";
+    card.onmouseenter = () => card.style.transform = "translateY(-3px)";
+    card.onmouseleave = () => card.style.transform = "translateY(0)";
+
+    const img = document.createElement("div");
+    img.style.width = "350px";
+    img.style.minHeight = "170px";
+    img.style.backgroundSize = "cover";
+    img.style.backgroundPosition = "center";
+    img.style.backgroundColor = "#f4f4f4";
+    if (imgUrl) img.style.backgroundImage = `url('${imgUrl}')`;
+
+    const body = document.createElement("div");
+    body.style.flex = "1";
+    body.style.padding = "18px 20px";
+    body.innerHTML = `
+      <div style="font-weight:600;font-size:17px;color:#0a0a0a;margin-bottom:4px;">${title}</div>
+      <div style="font-size:13px;color:#2563eb;font-weight:600;margin-bottom:4px;">${dateStr}</div>
+      <div style="font-size:12px;color:#555;margin-bottom:10px;">Created by: ${creator}</div>
+      <div style="font-size:14px;color:#333;line-height:1.45;margin-bottom:12px;">${desc}</div>
+      ${linkUrl ? `<a href="${linkUrl}" target="_blank"
+         style="font-size:14px;font-weight:600;color:#2563eb;text-decoration:none;">Read more</a>` : ""}
+    `;
+
+    card.appendChild(img);
+    card.appendChild(body);
+    return card;
+  }
+
+  status.textContent = "Loading news...";
+  try {
+    const res  = await fetch(api, {
+      headers: { "Accept": "application/json;odata=nometadata" },
+      credentials: "include"
+    });
+    const data = await res.json();
+
+    if (!data.value || !data.value.length){
+      status.textContent = "No items found or incorrect list name.";
+      return;
+    }
+
+    const dateKey = findDateKey(data.value[0]);
+    const today   = new Date();
+    status.textContent = "";
+
+    data.value.forEach(it => {
+      // ❗ Skip if ExpiryDate exists and is in the past
+      if (it.ExpiryDate && new Date(it.ExpiryDate) < today) return;
+
+      const dateVal = dateKey ? it[dateKey] : "";
+      cards.appendChild(createCard(it, dateVal));
+    });
+  } catch (err) {
+    status.textContent = "Error loading news: " + err.message;
+    console.error(err);
+  }
+})();
+</script>
